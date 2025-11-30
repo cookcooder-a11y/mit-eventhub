@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIT EventHub - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366F1;
+            --secondary-color: #8B5CF6;
+            --accent-color: #EC4899;
+            --light-color: #F0F9FF;
+            --dark-color: #1E293B;
+            --neon-color: #00F5FF;
+        }
+        
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #E2E8F0;
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            margin: 0;
+            padding: 20px 0;
+        }
+        
+        .login-container {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            padding: 50px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 450px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        .login-logo {
+            font-weight: 800;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .form-control {
+            padding: 15px 20px;
+            border-radius: 15px;
+            border: 2px solid #374151;
+            background: rgba(30, 41, 59, 0.8);
+            color: white;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .form-control:focus {
+            border-color: var(--neon-color);
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.2);
+            color: white;
+        }
+        
+        .form-label {
+            color: #E2E8F0;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .btn-neon {
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            color: var(--dark-color);
+            border: none;
+            font-weight: 700;
+            padding: 15px 35px;
+            border-radius: 50px;
+            transition: all 0.4s;
+            box-shadow: 0 8px 25px rgba(0, 245, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn-neon:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 12px 35px rgba(0, 245, 255, 0.6);
+            color: var(--dark-color);
+        }
+        
+        .btn-neon::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-neon:hover::before {
+            left: 100%;
+        }
+        
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .login-options a {
+            color: var(--neon-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .login-options a:hover {
+            text-decoration: underline;
+            transform: translateY(-2px);
+        }
+        
+        .social-login {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            margin: 0 10px;
+            transition: all 0.3s;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: white;
+        }
+        
+        .social-btn:hover {
+            background: var(--primary-color);
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+            color: white;
+        }
+        
+        .signup-link {
+            text-align: center;
+            margin-top: 30px;
+            color: #94A3B8;
+        }
+        
+        .signup-link a {
+            color: var(--neon-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Main Content Styles */
+        #main-content {
+            display: none;
+            width: 100%;
+        }
+        
+        .navbar {
+            background: rgba(30, 41, 59, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-link {
+            color: #CBD5E1 !important;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .nav-link:hover {
+            color: var(--neon-color) !important;
+            transform: translateY(-2px);
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-color);
+            transition: width 0.3s;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(139, 92, 246, 0.8)), url('https://images.unsplash.com/photo-1523580494863-6f3031224c94?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            padding: 150px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 50%, rgba(0, 245, 255, 0.3) 0%, transparent 50%);
+        }
+        
+        .hero-title {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(45deg, #fff, var(--neon-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.4rem;
+            margin-bottom: 2.5rem;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0.9;
+        }
+        
+        .btn-modern {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 2px solid var(--primary-color);
+            font-weight: 600;
+            padding: 15px 35px;
+            border-radius: 50px;
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-modern:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            color: white;
+        }
+        
+        .section-title {
+            position: relative;
+            margin-bottom: 50px;
+            padding-bottom: 20px;
+            text-align: center;
+            font-weight: 800;
+            color: white;
+            font-size: 2.5rem;
+        }
+        
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(45deg, var(--neon-color), var(--accent-color));
+            border-radius: 2px;
+        }
+        
+        .event-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+            height: 100%;
+            overflow: hidden;
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .event-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border-color: var(--neon-color);
+        }
+        
+        .past-event-card {
+            opacity: 0.9;
+            filter: saturate(0.8);
+        }
+        
+        .past-event-card:hover {
+            filter: saturate(1.1);
+        }
+        
+        .event-image {
+            height: 220px;
+            object-fit: cover;
+            width: 100%;
+            transition: transform 0.5s;
+        }
+        
+        .event-card:hover .event-image {
+            transform: scale(1.1);
+        }
+        
+        .event-category {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(45deg, var(--accent-color), var(--secondary-color));
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .past-event-category {
+            background: linear-gradient(45deg, #6B7280, #9CA3AF);
+        }
+        
+        .event-date {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            border-radius: 15px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .past-event-date {
+            background: linear-gradient(45deg, #6B7280, #9CA3AF);
+        }
+        
+        .event-title {
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .event-location {
+            color: var(--neon-color);
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .stats-box {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            transition: transform 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        
+        .stats-box:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-color);
+        }
+        
+        .stats-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--neon-color);
+            margin-bottom: 5px;
+            text-shadow: 0 0 20px rgba(0, 245, 255, 0.5);
+        }
+        
+        .stats-label {
+            font-size: 1rem;
+            color: #CBD5E1;
+            font-weight: 600;
+        }
+        
+        .filter-btn {
+            margin: 8px;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            background: transparent;
+            border-radius: 25px;
+            padding: 10px 25px;
+            transition: all 0.3s;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 15px 50px 15px 25px;
+            border-radius: 50px;
+            border: 2px solid var(--primary-color);
+            background: rgba(30, 41, 59, 0.7);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+        
+        .search-box input::placeholder {
+            color: #94A3B8;
+        }
+        
+        .search-box input:focus {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: var(--neon-color);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+            color: white;
+        }
+        
+        .search-box i {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary-color);
+        }
+        
+        .registration-form {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+            padding: 50px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            color: #CBD5E1;
+            padding: 80px 0 40px;
+            margin-top: 100px;
+            border-top: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        .footer h4 {
+            color: var(--neon-color);
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+        
+        .footer-links a {
+            color: #94A3B8;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: block;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        
+        .footer-links a:hover {
+            color: var(--neon-color);
+            transform: translateX(8px);
+        }
+        
+        .social-links a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            background: rgba(99, 102, 241, 0.2);
+            border-radius: 50%;
+            text-align: center;
+            line-height: 50px;
+            margin-right: 15px;
+            transition: all 0.3s;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+        }
+        
+        .social-links a:hover {
+            background: var(--primary-color);
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+        }
+        
+        .trending-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, #FF6B6B, #FFA726);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .event-highlights {
+            background: rgba(99, 102, 241, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border-left: 4px solid var(--neon-color);
+            backdrop-filter: blur(10px);
+        }
+        
+        .past-event-highlights {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        @media (max-width: 768px) {
+            .hero-section {
+                padding: 100px 0;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .event-card {
+                margin-bottom: 25px;
+            }
+            
+            .registration-form {
+                padding: 30px;
+            }
+            
+            .login-container {
+                padding: 30px;
+            }
+        }
+        
+        .bms-header {
+            background: rgba(15, 23, 42, 0.95);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .bms-logo {
+            font-weight: 800;
+            font-size: 2rem;
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .location-selector {
+            background: rgba(30, 41, 59, 0.7);
+            border: 2px solid var(--primary-color);
+            color: white;
+            border-radius: 10px;
+            padding: 10px 20px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .location-selector option {
+            background: #1E293B;
+            color: white;
+        }
+        
+        .completed-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, #6B7280, #9CA3AF);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            z-index: 10;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .glow-text {
+            text-shadow: 0 0 20px rgba(0, 245, 255, 0.7);
+        }
+        
+        .notification-bell {
+            position: relative;
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 15px;
+        }
+        
+        .notification-bell:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 25px;
+            padding: 5px 15px 5px 5px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 15px;
+        }
+        
+        .user-profile:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: 800;
+            color: var(--dark-color);
+        }
+        
+        .countdown-timer {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .countdown-item {
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .countdown-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--neon-color);
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
+        }
+        
+        .countdown-label {
+            font-size: 0.8rem;
+            color: #CBD5E1;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            margin-top: 20px;
+        }
+        
+        .feature-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            transition: transform 0.3s;
+            backdrop-filter: blur(10px);
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--neon-color);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, var(--neon-color), var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .dark-mode-toggle {
+            background: transparent;
+            border: 2px solid var(--neon-color);
+            color: var(--neon-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 15px;
+        }
+        
+        .dark-mode-toggle:hover {
+            background: var(--neon-color);
+            color: var(--dark-color);
+            transform: rotate(30deg);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div class="container" id="login-page">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="login-container">
+                    <div class="login-logo">
+                        <i class="fas fa-graduation-cap me-2"></i>
+                        MIT EventHub
+                    </div>
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label for="login-email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="login-email" placeholder="Enter your email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="login-password" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="login-password" placeholder="Enter your password" required>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="remember">
+                            <label class="form-check-label" for="remember">
+                                Remember me
+                            </label>
+                        </div>
+                        <button type="submit" class="btn btn-neon pulse">Login to EventHub</button>
+                    </form>
+                    
+                    <div class="login-options">
+                        <a href="#">Forgot Password?</a>
+                        <a href="#">Need Help?</a>
+                    </div>
+                    
+                    <div class="social-login">
+                        <p class="text-center mb-3">Or login with</p>
+                        <a href="#" class="social-btn">
+                            <i class="fab fa-google"></i>
+                        </a>
+                        <a href="#" class="social-btn">
+                            <i class="fab fa-microsoft"></i>
+                        </a>
+                        <a href="#" class="social-btn">
+                            <i class="fab fa-apple"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="signup-link">
+                        <p>Don't have an account? <a href="#" id="show-signup">Sign up here</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content (Hidden Initially) -->
+    <div id="main-content">
+        <!-- BookMyShow Style Header -->
+        <div class="bms-header">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-3">
+                        <div class="bms-logo">
+                            <i class="fas fa-graduation-cap me-2"></i>
+                            MIT EventHub
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-center">
+                        <div class="search-box">
+                            <input type="text" class="form-control" placeholder="Search for events, workshops, competitions...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3 text-end d-flex align-items-center justify-content-end">
+                        <select class="location-selector">
+                            <option>Meerut</option>
+                            <option>Delhi</option>
+                            <option>Noida</option>
+                            <option>Ghaziabad</option>
+                        </select>
+                        <div class="notification-bell">
+                            <i class="fas fa-bell"></i>
+                            <span class="notification-badge">3</span>
+                        </div>
+                        <div class="dark-mode-toggle">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="user-profile">
+                            <div class="user-avatar" id="user-avatar">AA</div>
+                            <span id="user-name">Alex Adam</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#home">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#events">Upcoming Events</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#past-events">Past Events</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#features">Features</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#register">Register</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section class="hero-section" id="home">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <h1 class="hero-title">MIT EventHub</h1>
+                        <p class="hero-subtitle">Discover and register for the most lit college events, workshops, and competitions. Your ultimate campus vibe destination.</p>
+                        <a href="#events" class="btn btn-neon btn-lg me-3 pulse">Explore Events</a>
+                        <a href="#register" class="btn btn-modern btn-lg">Get Started</a>
+                        
+                        <!-- Countdown Timer -->
+                        <div class="countdown-timer">
+                            <p class="text-center mb-2">Next big event starts in:</p>
+                            <div class="row text-center">
+                                <div class="col-3">
+                                    <div class="countdown-item">
+                                        <div class="countdown-number" id="days">12</div>
+                                        <div class="countdown-label">Days</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="countdown-item">
+                                        <div class="countdown-number" id="hours">18</div>
+                                        <div class="countdown-label">Hours</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="countdown-item">
+                                        <div class="countdown-number" id="minutes">45</div>
+                                        <div class="countdown-label">Minutes</div>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="countdown-item">
+                                        <div class="countdown-number" id="seconds">30</div>
+                                        <div class="countdown-label">Seconds</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-5">
+            <div class="container">
+                <div class="row text-center">
+                    <div class="col-md-3 col-6">
+                        <div class="stats-box">
+                            <div class="stats-number">24</div>
+                            <div class="stats-label">Upcoming Events</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-box">
+                            <div class="stats-number">48</div>
+                            <div class="stats-label">Past Events</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-box">
+                            <div class="stats-number">3,250</div>
+                            <div class="stats-label">Students Participated</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="stats-box">
+                            <div class="stats-number">18</div>
+                            <div class="stats-label">Event Categories</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="py-5" id="features">
+            <div class="container">
+                <h2 class="section-title">Modern Features</h2>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-qrcode"></i>
+                            </div>
+                            <h4>Digital Tickets</h4>
+                            <p>Get instant QR code tickets on your phone. No printing needed. Fast and eco-friendly entry to all events.</p>
+                            <div class="qr-code">
+                                <!-- QR Code Placeholder -->
+                                <div style="width: 150px; height: 150px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                                    <span style="color: #333; font-weight: 800;">QR CODE</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <h4>Mobile App</h4>
+                            <p>Access all events on the go with our dedicated mobile app. Get push notifications and seamless experience.</p>
+                            <div class="mt-4">
+                                <div class="d-flex justify-content-center">
+                                    <a href="#" class="btn btn-neon me-2">
+                                        <i class="fab fa-apple me-2"></i>App Store
+                                    </a>
+                                    <a href="#" class="btn btn-modern">
+                                        <i class="fab fa-google-play me-2"></i>Play Store
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-card">
+                            <div class="feature-icon">
+                                <i class="fas fa-bell"></i>
+                            </div>
+                            <h4>Smart Notifications</h4>
+                            <p>Personalized alerts for events you're interested in. Get updates on registration, changes, and reminders.</p>
+                            <div class="mt-4">
+                                <div class="d-flex align-items-center mb-3 p-3" style="background: rgba(99, 102, 241, 0.1); border-radius: 10px;">
+                                    <i class="fas fa-music me-3" style="color: var(--accent-color);"></i>
+                                    <div>
+                                        <h6 class="mb-0">Battle of Bands Registration</h6>
+                                        <small>Closing in 2 days - Don't miss out!</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center mb-3 p-3" style="background: rgba(99, 102, 241, 0.1); border-radius: 10px;">
+                                    <i class="fas fa-laptop-code me-3" style="color: var(--neon-color);"></i>
+                                    <div>
+                                        <h6 class="mb-0">Hackathon Schedule Update</h6>
+                                        <small>Venue changed to Innovation Center</small>
+                                    </div>
+                                </div>
+                                <div class="d-flex align-items-center p-3" style="background: rgba(99, 102, 241, 0.1); border-radius: 10px;">
+                                    <i class="fas fa-trophy me-3" style="color: #FFA726;"></i>
+                                    <div>
+                                        <h6 class="mb-0">Sports Week Results</h6>
+                                        <small>Check out the winners list</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events Section -->
+        <section class="py-5" id="events">
+            <div class="container">
+                <h2 class="section-title">Upcoming Events</h2>
+                
+                <!-- Search and Filter -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="search-box">
+                            <input type="text" class="form-control" placeholder="Search events..." id="search-input">
+                            <i class="fas fa-search"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex flex-wrap justify-content-md-end">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="technical">Technical</button>
+                            <button class="filter-btn" data-filter="cultural">Cultural</button>
+                            <button class="filter-btn" data-filter="sports">Sports</button>
+                            <button class="filter-btn" data-filter="workshop">Workshop</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Events Grid -->
+                <div class="row" id="events-container">
+                    <!-- Events will be dynamically loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Registration Section - Moved to after Events -->
+        <section class="py-5" id="register">
+            <div class="container">
+                <h2 class="section-title">Event Registration</h2>
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="registration-form">
+                            <form id="registration-form">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="fullName" class="form-label">Full Name *</label>
+                                        <input type="text" class="form-control" id="fullName" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="reg-email" class="form-label">Email Address *</label>
+                                        <input type="email" class="form-control" id="reg-email" required>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="phone" class="form-label">Phone Number *</label>
+                                        <input type="tel" class="form-control" id="phone" required>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="department" class="form-label">Department *</label>
+                                        <select class="form-select" id="department" required>
+                                            <option value="" selected disabled>Select your department</option>
+                                            <option value="cse">Computer Science & Engineering</option>
+                                            <option value="it">Information Technology</option>
+                                            <option value="ece">Electronics & Communication</option>
+                                            <option value="me">Mechanical Engineering</option>
+                                            <option value="ce">Civil Engineering</option>
+                                            <option value="ee">Electrical Engineering</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="year" class="form-label">Academic Year *</label>
+                                        <select class="form-select" id="year" required>
+                                            <option value="" selected disabled>Select your year</option>
+                                            <option value="1">First Year</option>
+                                            <option value="2">Second Year</option>
+                                            <option value="3">Third Year</option>
+                                            <option value="4">Fourth Year</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="event" class="form-label">Select Event *</label>
+                                        <select class="form-select" id="event" required>
+                                            <option value="" selected disabled>Choose an event</option>
+                                            <!-- Events will be populated dynamically -->
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="comments" class="form-label">Additional Information</label>
+                                    <textarea class="form-control" id="comments" rows="3" placeholder="Any special requests or requirements..."></textarea>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="checkbox" id="terms" required>
+                                    <label class="form-check-label" for="terms">
+                                        I agree to the <a href="#" class="glow-text">terms and conditions</a> and privacy policy
+                                    </label>
+                                </div>
+                                <button type="submit" class="btn btn-neon btn-lg w-100">Register for Event</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Past Events Section -->
+        <section class="py-5" id="past-events">
+            <div class="container">
+                <h2 class="section-title">Past Events</h2>
+                <p class="text-center mb-4">Relive the memories of our successful events from previous years</p>
+                
+                <!-- Past Events Grid -->
+                <div class="row" id="past-events-container">
+                    <!-- Past events will be dynamically loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer" id="contact">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-4 mb-4">
+                        <h4>MIT EventHub</h4>
+                        <p>Meerut Institute of Technology's ultimate event platform. Discover, register and vibe with the best campus experiences.</p>
+                        <div class="social-links mt-4">
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-discord"></i></a>
+                            <a href="#"><i class="fab fa-tiktok"></i></a>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 mb-4">
+                        <h4>Quick Links</h4>
+                        <div class="footer-links">
+                            <a href="#home">Home</a>
+                            <a href="#events">Upcoming Events</a>
+                            <a href="#past-events">Past Events</a>
+                            <a href="#register">Register</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 mb-4">
+                        <h4>Event Categories</h4>
+                        <div class="footer-links">
+                            <a href="#">Tech Events</a>
+                            <a href="#">Cultural Nights</a>
+                            <a href="#">Sports Tournaments</a>
+                            <a href="#">Workshops</a>
+                            <a href="#">Hackathons</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 mb-4">
+                        <h4>Contact Us</h4>
+                        <p><i class="fas fa-map-marker-alt me-2"></i> Meerut Institute of Technology, Meerut</p>
+                        <p><i class="fas fa-phone me-2"></i> +91 9876543210</p>
+                        <p><i class="fas fa-envelope me-2"></i> events@mit.edu.in</p>
+                    </div>
+                </div>
+                <hr class="bg-light">
+                <div class="text-center pt-3">
+                    <p>&copy; 2024 Meerut Institute of Technology. All rights reserved. | <a href="#" class="glow-text">Privacy Policy</a> | <a href="#" class="glow-text">Terms of Service</a></p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // API Base URL - update if backend runs on a different port
+        const API_BASE_URL = 'http://localhost:5000/api';
+
+        // Auth state persisted in localStorage
+        let authToken = localStorage.getItem('authToken') || null;
+        let currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+        // Small API helper with JSON handling
+        const api = {
+            async request(path, options = {}) {
+                const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+                if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
+                const res = await fetch(`${API_BASE_URL}${path}`, Object.assign({ headers }, options));
+                let payload = null;
+                try { payload = await res.json(); } catch (e) { payload = null; }
+                if (!res.ok) {
+                    const err = new Error(payload && payload.message ? payload.message : res.statusText || 'API Error');
+                    err.response = res;
+                    err.payload = payload;
+                    throw err;
+                }
+                return payload;
+            },
+            get(path) { return this.request(path, { method: 'GET' }); },
+            post(path, data) { return this.request(path, { method: 'POST', body: JSON.stringify(data) }); },
+            put(path, data) { return this.request(path, { method: 'PUT', body: JSON.stringify(data) }); }
+        };
+
+        // --- Sample data (fallback if API unavailable) ---
+        const events = [
+            { id: 1, title: 'Tech Fest 2025', category: 'technical', date: '2025-01-15', time: '10:00 AM', location: 'Main Auditorium', description: 'The biggest technical festival of the year with cutting-edge tech showcases, competitions, and expert talks.', image: 'https://images.unsplash.com/photo-1535223289827-42f1e9919769?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 300, registered: 242, isTrending: true },
+            { id: 2, title: 'Cultural Night: Rhythms 2024', category: 'cultural', date: '2025-03-20', time: '6:00 PM', location: 'Open Air Theater', description: 'An enchanting evening of music, dance and cultural performances from across India.', image: 'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 500, registered: 387, isTrending: true },
+            { id: 3, title: 'Code Warriors Hackathon', category: 'technical', date: '2025-04-10', time: '9:00 AM', location: 'Innovation Center', description: '36-hour coding marathon to solve real-world problems. Prizes worth ₹2,00,000.', image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 100, registered: 78, isTrending: false },
+            { id: 4, title: 'Inter-College Cricket Premier League', category: 'sports', date: '2024-12-05', time: '8:00 AM', location: 'Sports Complex', description: 'Annual cricket tournament with teams from 20+ colleges. Exciting prizes and trophies.', image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 1000, registered: 650, isTrending: true },
+            { id: 5, title: 'AI & ML Masterclass', category: 'workshop', date: '2025-02-28', time: '10:00 AM', location: 'Seminar Hall 2', description: 'Comprehensive workshop on Artificial Intelligence and Machine Learning with hands-on projects.', image: 'https://images.unsplash.com/photo-1555949963-aa79dcee981c?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 60, registered: 45, isTrending: false },
+            { id: 6, title: 'Battle of Bands 2025', category: 'cultural', date: '2025-03-25', time: '7:00 PM', location: 'Amphitheater', description: 'The ultimate music competition with bands from across the state. Grand prize of ₹1,00,000.', image: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 400, registered: 312, isTrending: true }
+        ];
+
+        const pastEvents = [
+            { id: 101, title: 'Annual Tech Fest 2025', category: 'technical', date: '2025-03-10', time: '10:00 AM', location: 'Main Auditorium', description: 'A grand celebration of technology with 50+ events, 1000+ participants and cutting-edge tech exhibitions.', image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 1200, registered: 1150, highlights: '1000+ participants, 50+ events, 15 guest speakers' },
+            { id: 102, title: 'Cultural Extravaganza 2025', category: 'cultural', date: '2025-02-15', time: '6:00 PM', location: 'Open Air Theater', description: 'A mesmerizing evening showcasing diverse cultural performances from across India.', image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 800, registered: 780, highlights: '25 performances, 300 participants, 4 hour show' },
+            { id: 103, title: 'HackMIT 2025', category: 'technical', date: '2025-04-05', time: '9:00 AM', location: 'Computer Center', description: '48-hour hackathon that brought together the brightest minds to solve real-world problems.', image: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?ixlib=rb-4.0.3&auto=format&fit=crop&w=2070&q=80', seats: 150, registered: 150, highlights: '150 participants, 30 projects, ₹3,00,000 prize pool' }
+        ];
+
+        // DOM elements
+        const eventsContainer = document.getElementById('events-container');
+        const pastEventsContainer = document.getElementById('past-events-container');
+        const eventSelect = document.getElementById('event');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('search-input');
+        const registrationForm = document.getElementById('registration-form');
+        const loginForm = document.getElementById('login-form');
+        const loginPage = document.getElementById('login-page');
+        const mainContent = document.getElementById('main-content');
+        const userName = document.getElementById('user-name');
+        const userAvatar = document.getElementById('user-avatar');
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-US', options);
+        }
+
+        // Render events into DOM
+        function displayEvents(eventsToDisplay, container, isPast = false) {
+            container.innerHTML = '';
+
+            if (!eventsToDisplay || eventsToDisplay.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center"><p>No events found matching your criteria.</p></div>';
+                return;
+            }
+
+            eventsToDisplay.forEach(event => {
+                const eventCard = document.createElement('div');
+                eventCard.className = `col-md-6 col-lg-4 ${isPast ? 'past-event-card' : ''}`;
+                const progressPercentage = Math.min(100, Math.round((event.registered / event.seats) * 100));
+
+                eventCard.innerHTML = `
+                    <div class="card event-card">
+                        <div class="position-relative">
+                            <img src="${event.image}" class="event-image card-img-top" alt="${event.title}">
+                            ${isPast ? '<div class="completed-badge">COMPLETED</div>' : ''}
+                            ${!isPast && event.isTrending ? '<div class="trending-badge">TRENDING</div>' : ''}
+                            <span class="event-category ${isPast ? 'past-event-category' : ''}">${event.category.charAt(0).toUpperCase() + event.category.slice(1)}</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="event-date ${isPast ? 'past-event-date' : ''}">${formatDate(event.date)} | ${event.time}</div>
+                            <h5 class="event-title">${event.title}</h5>
+                            <p class="event-location"><i class="fas fa-map-marker-alt me-1"></i> ${event.location}</p>
+                            <p class="card-text">${event.description}</p>
+                            ${isPast ? `
+                                <div class="event-highlights past-event-highlights"><strong>Event Highlights:</strong> ${event.highlights || ''}</div>
+                                <button class="btn btn-modern w-100 mt-3 view-photos-btn" data-event-id="${event.id}"><i class="fas fa-images me-2"></i>View Event Photos</button>
+                            ` : `
+                                <div class="mt-3">
+                                    <small class="text-muted">${event.registered}/${event.seats} registered</small>
+                                    <div class="progress" style="height: 6px; background: rgba(255,255,255,0.1);">
+                                        <div class="progress-bar" role="progressbar" style="width: ${progressPercentage}%; background: linear-gradient(45deg, var(--neon-color), var(--primary-color));" aria-valuenow="${progressPercentage}" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-neon w-100 mt-3 register-btn" data-event-id="${event.id}">Register Now</button>
+                            `}
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(eventCard);
+            });
+
+            // Wire up buttons
+            if (!isPast) {
+                container.querySelectorAll('.register-btn').forEach(btn => btn.addEventListener('click', onRegisterClick));
+                // allow viewing single event details by clicking the title
+                container.querySelectorAll('.event-title').forEach(titleEl => {
+                    titleEl.style.cursor = 'pointer';
+                    titleEl.addEventListener('click', async function() {
+                        // try to find data-event-id from nearby register button or dataset
+                        const parent = this.closest('.card');
+                        const btn = parent && parent.querySelector('.register-btn');
+                        const id = btn ? btn.getAttribute('data-event-id') : null;
+                        if (id) await viewEventDetails(id);
+                    });
+                });
+            }
+            if (isPast) {
+                container.querySelectorAll('.view-photos-btn').forEach(btn => btn.addEventListener('click', function() {
+                    const id = this.dataset.eventId;
+                    const ev = pastEvents.find(e => e.id == id);
+                    alert(`Photo gallery for "${ev.title}" would open here.`);
+                }));
+            }
+        }
+
+        // Fetch and show single event details
+        async function viewEventDetails(id) {
+            try {
+                const res = await api.get(`/events/${id}`);
+                const ev = res && (res.data || res) ? (res.data || res) : null;
+                if (!ev) {
+                    alert('Unable to fetch event details');
+                    return;
+                }
+                const html = `Title: ${ev.title}\nDate: ${formatDate(ev.date)} ${ev.time}\nLocation: ${ev.location}\n\n${ev.description}`;
+                alert(html);
+            } catch (err) {
+                console.error('Failed to fetch event', err);
+                alert(err.message || 'Failed to load event details');
+            }
+        }
+
+        function onRegisterClick() {
+            const eventId = this.getAttribute('data-event-id');
+            const ev = events.find(e => e.id == eventId);
+            if (!ev) return;
+            document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+            eventSelect.value = eventId;
+        }
+
+        function populateEventDropdown(list) {
+            eventSelect.innerHTML = '<option value="" selected disabled>Choose an event</option>';
+            (list || events).forEach(ev => {
+                const opt = document.createElement('option');
+                opt.value = ev.id;
+                opt.textContent = ev.title;
+                eventSelect.appendChild(opt);
+            });
+        }
+
+        function filterEvents(category, searchTerm = '', list) {
+            let result = (list || events).slice();
+            if (category && category !== 'all') result = result.filter(e => e.category === category);
+            if (searchTerm) {
+                const t = searchTerm.toLowerCase();
+                result = result.filter(e => e.title.toLowerCase().includes(t) || e.description.toLowerCase().includes(t) || e.location.toLowerCase().includes(t));
+            }
+            return result;
+        }
+
+        // Countdown
+        function updateCountdown() {
+            const targetDate = new Date('2025-11-15T10:00:00').getTime();
+            const now = Date.now();
+            const distance = Math.max(0, targetDate - now);
+            const days = Math.floor(distance / (1000*60*60*24));
+            const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+            const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+            const seconds = Math.floor((distance % (1000*60)) / 1000);
+            document.getElementById('days').textContent = days;
+            document.getElementById('hours').textContent = hours;
+            document.getElementById('minutes').textContent = minutes;
+            document.getElementById('seconds').textContent = seconds;
+        }
+
+        // Try to load events from backend, otherwise use local sample data
+        async function loadEventsFromApi() {
+            try {
+                const res = await api.get('/events');
+                // backend returns { success, count, total, pagination, data }
+                const list = res && res.data ? res.data : (Array.isArray(res) ? res : null);
+                if (Array.isArray(list)) {
+                    events.length = 0; list.forEach(d => events.push(d));
+                }
+            } catch (err) {
+                // ignore - fallback to sample
+                console.warn('Could not load events from API', err.message || err);
+            }
+
+            try {
+                // backend past events route is /api/events/past/events
+                const res2 = await api.get('/events/past/events');
+                const list2 = res2 && res2.data ? res2.data : (Array.isArray(res2) ? res2 : null);
+                if (Array.isArray(list2)) {
+                    pastEvents.length = 0; list2.forEach(d => pastEvents.push(d));
+                }
+            } catch (err) {
+                console.warn('Could not load past events from API', err.message || err);
+            }
+        }
+
+        // Event handlers
+        async function handleRegistrationSubmit(e) {
+            e.preventDefault();
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const department = document.getElementById('department').value;
+            const year = document.getElementById('year').value;
+            const eventId = document.getElementById('event').value;
+            const comments = document.getElementById('comments').value.trim();
+
+            const selectedEvent = events.find(ev => ev.id == eventId) || {};
+
+            if (!eventId) { alert('Please select an event'); return; }
+
+            // If backend available and user logged in, send registration to /api/registrations
+            if (authToken) {
+                try {
+                    const payload = { eventId, additionalInfo: comments };
+                    await api.post('/registrations', payload);
+                    alert(`Thank you, ${fullName}! You have successfully registered for "${selectedEvent.title || 'the event'}".`);
+                    registrationForm.reset();
+                    return;
+                } catch (err) {
+                    console.error('Registration API failed', err);
+                    alert(err.message || 'Registration failed');
+                    return;
+                }
+            }
+
+            // Fallback behavior
+            alert(`Thank you, ${fullName}! You have successfully registered for "${selectedEvent.title || 'the event'}". (local demo)`);
+            registrationForm.reset();
+        }
+
+        async function handleLoginSubmit(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            if (!email || !password) { alert('Please enter both email and password'); return; }
+
+            // Try backend login
+            try {
+                const res = await api.post('/auth/login', { email, password });
+                // backend returns { success, token, user }
+                const token = (res && res.token) || (res && res.data && res.data.token);
+                const user = (res && res.user) || (res && res.data && res.data.user) || null;
+                if (token) {
+                    authToken = token;
+                    currentUser = user || { email };
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                } else {
+                    throw new Error('Invalid login response');
+                }
+            } catch (err) {
+                console.error('Login failed', err);
+                alert(err.message || 'Login failed');
+                return;
+            }
+
+            // Hide login page (demo behavior)
+            loginPage.style.display = 'none';
+            mainContent.style.display = 'block';
+            const nameFromEmail = email.split('@')[0];
+            const displayName = nameFromEmail.charAt(0).toUpperCase() + nameFromEmail.slice(1);
+            userName.textContent = displayName;
+            userAvatar.textContent = displayName.substring(0,2).toUpperCase();
+        }
+
+        // Simple sign-up flow using a prompt sequence (small footprint)
+        async function handleShowSignup(e) {
+            e.preventDefault();
+            const name = prompt('Full name');
+            if (!name) return;
+            const email = prompt('Email');
+            if (!email) return;
+            const password = prompt('Password (min 6 chars)');
+            if (!password) return;
+            const department = prompt('Department (cse, it, ece, me, ce, ee)', 'cse');
+            const year = Number(prompt('Year (1-4)', '1')) || 1;
+            const phone = prompt('Phone number');
+            try {
+                const res = await api.post('/auth/register', { name, email, password, department, year, phone });
+                const token = (res && res.token) || (res && res.data && res.data.token);
+                const user = (res && res.user) || (res && res.data && res.data.user) || null;
+                if (token) {
+                    authToken = token;
+                    currentUser = user || { name, email };
+                    localStorage.setItem('authToken', authToken);
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    alert('Registration successful. You are now logged in.');
+                    loginPage.style.display = 'none';
+                    mainContent.style.display = 'block';
+                    userName.textContent = currentUser.name || currentUser.email.split('@')[0];
+                    userAvatar.textContent = (currentUser.name || 'U').substring(0,2).toUpperCase();
+                } else {
+                    alert('Registration succeeded but no token returned');
+                }
+            } catch (err) {
+                console.error('Registration failed', err);
+                alert(err.payload?.message || err.message || 'Registration failed');
+            }
+        }
+
+        function attachUiHandlers() {
+            // Filters
+            filterButtons.forEach(button => button.addEventListener('click', function() {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const category = this.dataset.filter || 'all';
+                const filtered = filterEvents(category, searchInput.value, events);
+                displayEvents(filtered, eventsContainer, false);
+                populateEventDropdown(filtered);
+            }));
+
+            // Search
+            searchInput.addEventListener('input', function() {
+                const term = this.value;
+                const active = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+                const filtered = filterEvents(active, term, events);
+                displayEvents(filtered, eventsContainer, false);
+                populateEventDropdown(filtered);
+            });
+
+            registrationForm.addEventListener('submit', handleRegistrationSubmit);
+            loginForm.addEventListener('submit', handleLoginSubmit);
+            const showSignupLink = document.getElementById('show-signup');
+            if (showSignupLink) showSignupLink.addEventListener('click', handleShowSignup);
+
+            // Dark mode toggle
+            const darkModeToggle = document.querySelector('.dark-mode-toggle');
+            darkModeToggle.addEventListener('click', function() {
+                document.body.classList.toggle('light-mode');
+                const icon = this.querySelector('i');
+                if (document.body.classList.contains('light-mode')) { icon.classList.replace('fa-moon','fa-sun'); document.body.style.background = 'linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%)'; document.body.style.color = '#1E293B'; }
+                else { icon.classList.replace('fa-sun','fa-moon'); document.body.style.background = 'linear-gradient(135deg, #0F172A 0%, #1E293B 100%)'; document.body.style.color = '#E2E8F0'; }
+            });
+
+            // Notification bell demo
+            const notificationBell = document.querySelector('.notification-bell');
+            notificationBell.addEventListener('click', () => alert('You have some new notifications (demo).'));
+        }
+
+        async function init() {
+            // Attempt to load from API; fall back to embedded sample data
+            await loadEventsFromApi();
+
+            // Render
+            displayEvents(events, eventsContainer, false);
+            displayEvents(pastEvents, pastEventsContainer, true);
+            populateEventDropdown();
+
+            // Countdown
+            updateCountdown(); setInterval(updateCountdown, 1000);
+
+            attachUiHandlers();
+
+            // If already logged in, show main content
+            if (authToken && currentUser) {
+                loginPage.style.display = 'none';
+                mainContent.style.display = 'block';
+                userName.textContent = currentUser.name || (currentUser.email ? currentUser.email.split('@')[0] : 'User');
+                userAvatar.textContent = (currentUser.name || 'U').substring(0,2).toUpperCase();
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
